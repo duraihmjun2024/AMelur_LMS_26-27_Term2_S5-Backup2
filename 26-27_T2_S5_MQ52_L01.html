@@ -1,0 +1,1431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AMelur-LMS-26-27_T2_S5_MQ52_L01-Fractions of Coins</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800;900&family=Noto+Sans+Tamil:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <style>
+    html, body { color-scheme: light; }
+    body {
+      font-family: 'Inter', 'Noto Sans Tamil', sans-serif;
+      background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 50%, #f8fafc 100%) !important;
+      color: #0f172a !important;
+      min-height: 100vh;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    #captureRoot {
+      transform-origin: top center;
+      transition: transform 0.15s ease;
+      background-color: #ffffff !important;
+      color: #0f172a !important;
+    }
+    #gameMain, .unified-table, .unified-table tbody, .unified-table tr, .unified-table td {
+      background-color: #ffffff !important;
+      color: #0f172a !important;
+    }
+    .coin-helper-panel {
+      background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%) !important;
+      border: 2px solid #94a3b8;
+      border-radius: 10px;
+      padding: 6px 8px;
+      box-shadow: inset 0 1px 3px rgba(15, 23, 42, 0.06);
+    }
+    .helper-q-chk-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid #475569;
+      border-radius: 5px;
+      padding: 1px 5px;
+      font-size: 10px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .helper-q-chk-label.selected-q { background: #0284c7; border-color: #7dd3fc; color: #ffffff; }
+    .helper-q-chk-label.verified-right { background: #065f46; border-color: #34d399; color: #d1fae5; }
+
+    .indian-coin {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 9999px;
+      font-family: 'Inter', sans-serif;
+      font-weight: 900;
+      line-height: 1;
+      box-shadow: inset 0 2px 3px rgba(255,255,255,0.7), inset 0 -2px 3px rgba(0,0,0,0.28), 0 2px 4px rgba(15,23,42,0.22);
+      position: relative;
+      flex-shrink: 0;
+    }
+    .indian-coin::after {
+      content: '';
+      position: absolute;
+      inset: 2px;
+      border-radius: 9999px;
+      border: 1px dashed rgba(15,23,42,0.28);
+      pointer-events: none;
+    }
+    .coin-1 {
+      width: 26px; height: 26px; font-size: 10px;
+      background: radial-gradient(circle at 30% 30%, #f8fafc, #cbd5e1 65%, #94a3b8);
+      border: 1.5px solid #64748b; color: #0f172a;
+    }
+    .coin-2 {
+      width: 28px; height: 28px; font-size: 10.5px;
+      background: radial-gradient(circle at 30% 30%, #f1f5f9, #94a3b8 70%, #64748b);
+      border: 1.5px solid #475569; color: #0f172a;
+    }
+    .coin-5 {
+      width: 30px; height: 30px; font-size: 11px;
+      background: radial-gradient(circle at 30% 30%, #fef08a, #eab308 68%, #a16207);
+      border: 1.5px solid #854d0e; color: #422006;
+    }
+    .coin-10 {
+      width: 33px; height: 33px; font-size: 11px;
+      background: radial-gradient(circle, #f8fafc 0%, #cbd5e1 48%, #eab308 52%, #ca8a04 100%);
+      border: 2px solid #854d0e; color: #0f172a;
+    }
+
+    .badge-l1 {
+      background: #ffffff !important; border: 1.5px solid #38bdf8;
+      border-radius: 7px 7px 7px 2px; color: #0369a1 !important;
+      font-family: 'Inter', sans-serif; font-weight: 800;
+    }
+    .instruction-marquee-box {
+      overflow: hidden; white-space: nowrap;
+      background: #fef9c3 !important; border: 1px solid #eab308;
+      border-radius: 6px; padding: 1px 6px; height: 22px;
+      display: flex; align-items: center; flex: 1 1 auto; min-width: 140px;
+    }
+    .instruction-marquee-track {
+      display: inline-block; padding-left: 100%;
+      animation: howToPlayScroll 20s linear infinite;
+      font-size: 13px; font-weight: 800; color: #713f12 !important; line-height: 1.15;
+    }
+    @keyframes howToPlayScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-100%); }
+    }
+    .frac {
+      display: inline-flex; flex-direction: column; align-items: center;
+      justify-content: center; line-height: 1.02; font-family: 'Inter', sans-serif; font-weight: 800;
+      vertical-align: middle; margin: 0 3px;
+    }
+    .frac-num { padding: 0 4px 1.5px 4px; border-bottom: 2px solid #0f172a; font-size: 12px; }
+    .frac-den { padding: 1.5px 4px 0 4px; font-size: 12px; }
+
+    .mcq-option-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 8px;
+      border-radius: 10px;
+      border: 2px solid #cbd5e1;
+      background: #ffffff !important;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      min-height: 42px;
+    }
+    .mcq-option-btn:hover:not(:disabled) {
+      border-color: #0284c7;
+      background: #f0f9ff !important;
+      transform: translateY(-1px);
+    }
+    .mcq-option-btn.selected {
+      border-color: #2563eb;
+      background: #eff6ff !important;
+      box-shadow: 0 0 0 2.5px rgba(59, 130, 246, 0.28);
+    }
+    .mcq-option-btn.correct {
+      border-color: #16a34a;
+      background: #f0fdf4 !important;
+      box-shadow: 0 0 0 2.5px rgba(22, 163, 74, 0.25);
+    }
+    .option-bank {
+      background: linear-gradient(180deg, #ffedd5 0%, #fed7aa 100%) !important;
+      border: 2px solid #fb923c; border-radius: 12px;
+      box-shadow: inset 0 2px 6px rgba(251, 146, 60, 0.18);
+    }
+    .tts-btn {
+      display: inline-flex; align-items: center; gap: 1px; background: #ffffff !important;
+      color: #0f172a !important; border: 1.5px solid #38bdf8; border-radius: 5px;
+      padding: 1px 4px; font-size: 10px; font-weight: 800; cursor: pointer; vertical-align: middle;
+    }
+    .tts-btn:hover:not(:disabled) { background: #e0f2fe !important; border-color: #0284c7; }
+    .toggle-pill-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      border-radius: 6px; padding: 1.5px 4px; font-size: 10px; font-weight: 800;
+      cursor: pointer; vertical-align: middle; border: 1px solid rgba(15, 23, 42, 0.2);
+    }
+    .toggle-pill-btn.active-on { background-color: #0284c7 !important; color: #ffffff !important; box-shadow: 0 0 0 1.5px #bae6fd; }
+    .toggle-pill-btn.active-off { background-color: #e2e8f0 !important; color: #334155 !important; }
+    .tts-btn:disabled, .audio-cycle-btn:disabled, .stt-cycle-btn:disabled, .toggle-pill-btn:disabled {
+      width: 0 !important; min-width: 0 !important; padding: 0 !important; margin: 0 !important;
+      border: 0 !important; opacity: 0 !important; overflow: hidden !important; pointer-events: none;
+    }
+    .stt-cycle-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 1px;
+      min-width: 22px; height: 20px; border-radius: 9999px;
+      padding: 0 4px; font-size: 10px; font-weight: 800; cursor: pointer;
+      color: #ffffff !important; background-color: #0284c7 !important;
+      border: 1.5px solid rgba(15, 23, 42, 0.25); box-shadow: 0 0 0 1.5px #7dd3fc;
+    }
+    .audio-cycle-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 21px; height: 20px; border-radius: 9999px;
+      padding: 0 4px; font-size: 10px; font-weight: 800; cursor: pointer;
+      color: #ffffff !important; border: 1.5px solid rgba(15, 23, 42, 0.25);
+    }
+    .audio-mode-record { background-color: #dc2626 !important; }
+    .audio-mode-stop { background-color: #475569 !important; }
+    .audio-mode-play { background-color: #059669 !important; }
+    .audio-mode-save { background-color: #4f46e5 !important; }
+    .unified-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .unified-table td { border: 1px solid #cbd5e1; padding: 5px 7px; text-align: left; vertical-align: middle; }
+    .media-action-cell { width: 1% !important; white-space: nowrap !important; }
+    #universalTooltipToast {
+      position: fixed; left: 50%; bottom: 10px; transform: translateX(-50%);
+      z-index: 70; max-width: min(92vw, 640px); background: rgba(15, 23, 42, 0.95);
+      color: #f8fafc; border: 1px solid #38bdf8; border-radius: 8px;
+      padding: 5px 10px; font-size: 11px; font-weight: 700; pointer-events: none;
+      opacity: 0; transition: opacity 0.15s ease;
+    }
+    #universalTooltipToast.visible { opacity: 1; }
+    @keyframes popIn {
+      0% { transform: scale(0.85); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop { animation: popIn 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+  </style>
+</head>
+<body class="flex flex-col items-center justify-start p-1.5 sm:p-2">
+  <div id="floatingSubmitBar" class="sticky top-0 z-40 w-full max-w-6xl bg-slate-800 text-white px-2 py-1 rounded-t-2xl shadow-lg border-x border-t border-sky-200 flex flex-nowrap items-center justify-between gap-1.5 text-[10.5px]">
+    <div class="flex items-center gap-1 shrink-0">
+      <a href="index.html" aria-label="Home" data-tip="Home: Return to index page" class="bg-slate-700 hover:bg-slate-600 text-white font-bold px-1.5 py-0.5 rounded border border-slate-500 transition inline-flex items-center justify-center text-[10.5px]">🏠</a>
+      <div class="inline-flex items-center bg-slate-700 border border-slate-500 rounded px-0.5 py-0.5 text-[10px]">
+        <button type="button" onclick="adjustZoom(-0.1)" data-tip="Zoom Out" class="font-extrabold text-white hover:bg-slate-600 px-1 rounded cursor-pointer">-</button>
+        <button type="button" onclick="toggleFullScreenMode()" data-tip="Toggle Full Screen" class="font-extrabold text-white hover:bg-slate-600 px-1 rounded cursor-pointer">[]</button>
+        <button type="button" onclick="adjustZoom(0.1)" data-tip="Zoom In" class="font-extrabold text-white hover:bg-slate-600 px-1 rounded cursor-pointer">+</button>
+      </div>
+      <div class="badge-l1 px-1.5 py-0.5 text-[10px] tracking-tight" id="badgeActivityCode" data-tip="Activity: Fractions of Coins (MQ52)">MQ52</div>
+      <span id="mainQuestionTitle" data-tip="Question instruction" class="bg-sky-900 border border-sky-400/60 text-sky-100 font-extrabold px-1.5 py-0.5 rounded text-[11.5px] whitespace-nowrap">சரியான விடைகளைத் தேர்ந்தெடு (5 × 1 = 5)</span>
+      <span id="topBarStuIdentity" data-tip="Stu_ID / Mem_ID (4 Chars) & Name" class="bg-indigo-700 border border-indigo-400 text-white font-mono font-extrabold px-1.5 py-0.5 rounded text-[10px] whitespace-nowrap">5B15 • Admin</span>
+    </div>
+
+    <div class="instruction-marquee-box" data-tip="How to play scrolling instructions">
+      <div class="instruction-marquee-track" id="howToPlayScrollingTrack">விளையாடும் முறை: நாணயப் பலகையில் சரியான நாணயங்களைத் தேர்ந்தெடுத்து OK அழுத்திய பிறகே விடைகள் காட்டப்படும்; 3 சரியான விடைகளைத் தேர்ந்தெடுத்து 100% மதிப்பெண்ணுடன் சமர்ப்பிக்கவும்.</div>
+    </div>
+
+    <div class="flex items-center gap-1 shrink-0">
+      <button type="button" id="howToPlayTtsBtn" onclick="speakHowToPlay()" data-tip="Listen to How to play instructions (TTS)" class="tts-btn shrink-0">🔊</button>
+      <div class="inline-flex rounded overflow-hidden border border-slate-500 text-[10px] font-extrabold">
+        <button type="button" id="langEnBtn" onclick="setMedium('EN')" data-tip="English Medium" class="bg-slate-700 text-slate-200 px-1.5 py-0.5 cursor-pointer">EN</button>
+        <button type="button" id="langTaBtn" onclick="setMedium('TA')" data-tip="Tamil Medium" class="bg-teal-500 text-slate-950 px-1.5 py-0.5 cursor-pointer">தமிழ்</button>
+      </div>
+      <span class="bg-slate-700 px-1.5 py-0.5 rounded text-sky-300 font-mono font-bold text-[10px]" id="timerDisplay" data-tip="Elapsed time (no time limit)">00:00:00</span>
+      <span class="bg-indigo-700 px-1.5 py-0.5 rounded text-indigo-100 font-bold border border-indigo-500 text-[10px]" id="dayBadge" data-tip="Current day out of 3">D1/3</span>
+      <button id="checkBtn" onclick="checkAnswers()" aria-label="Submit" data-tip="Submit answers (100% score required)" class="px-1.5 py-0.5 rounded bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-[10px] cursor-pointer">✔</button>
+      <button id="clearBtn" onclick="clearCurrentSlots()" aria-label="Clear" data-tip="Clear selected answers" class="px-1.5 py-0.5 rounded bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-[10px] cursor-pointer">🧹</button>
+      <button type="button" id="viewReportsLeaderboardBtn" onclick="openReportsAndLeaderboardModal(false)" data-tip="View Reports & LeaderBoard in full screen" class="px-1.5 py-0.5 rounded bg-cyan-600 hover:bg-cyan-500 text-white font-extrabold text-[10px] cursor-pointer whitespace-nowrap">LB</button>
+      <button id="day2Btn" onclick="startDay(2, true)" aria-label="Day 2" data-tip="Start Day 2 (English Medium)" class="px-1.5 py-0.5 rounded bg-sky-600 hover:bg-sky-500 text-white font-extrabold text-[10px] cursor-pointer">D2</button>
+      <button id="day3Btn" onclick="startDay(3, true)" aria-label="Day 3" data-tip="Start Day 3 (English Medium)" class="px-1.5 py-0.5 rounded bg-purple-600 hover:bg-purple-500 text-white font-extrabold text-[10px] cursor-pointer">D3</button>
+      <button type="button" id="skipLevelBtn" onclick="promptSkipLevel()" aria-label="Skip to Level 2" data-tip="Skip to Level 2 (password required)" class="bg-amber-600 hover:bg-amber-500 text-white font-extrabold px-1.5 py-0.5 rounded text-[10px] cursor-pointer">⏭</button>
+    </div>
+  </div>
+
+  <div id="captureRoot" class="w-full max-w-6xl bg-white rounded-b-2xl shadow-xl border-x border-b border-sky-200 overflow-hidden">
+    <main id="gameMain" class="p-2 sm:p-2.5 bg-white">
+      <div id="coinHelperContainer" class="mb-2"></div>
+
+      <div class="overflow-x-auto">
+        <table class="unified-table">
+          <tbody id="questionsAnswersTableBody"></tbody>
+        </table>
+      </div>
+
+      <div class="option-bank px-2.5 py-2 mt-2">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] font-bold text-orange-900/90 tracking-wide px-0.5">
+          <span id="coinLegendText">Indian Coins: ₹1 • ₹2 • ₹5 • ₹10 • Confirm coins with OK to reveal 3 correct combinations &amp; 1 distractor per question</span>
+          <span id="liveStatusReadout" data-tip="Live voice, recording, and recall status" class="font-semibold text-slate-800">Ready</span>
+        </div>
+      </div>
+
+      <div id="feedbackBanner" class="mt-2 hidden rounded-xl px-3.5 py-2 text-center font-bold text-xs sm:text-sm transition-all"></div>
+    </main>
+  </div>
+
+  <div id="centerAlertModal" class="hidden fixed inset-0 bg-slate-900/75 backdrop-blur-xs flex items-center justify-center p-4 z-[75]">
+    <div id="centerAlertCard" class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border-2 border-sky-400 text-center space-y-3 animate-pop">
+      <div id="centerAlertIcon" class="w-12 h-12 rounded-full bg-sky-100 text-sky-700 flex items-center justify-center mx-auto text-2xl font-extrabold">i</div>
+      <h3 id="centerAlertTitle" class="text-base font-extrabold text-slate-900">Notice</h3>
+      <p id="centerAlertText" class="text-xs sm:text-sm font-bold text-slate-700 leading-relaxed"></p>
+      <button type="button" onclick="closeCenterAlert()" class="w-full py-2 px-4 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-extrabold text-xs cursor-pointer">OK</button>
+    </div>
+  </div>
+
+  <div id="universalTooltipToast" role="status" aria-live="polite"></div>
+
+  <div id="reportsLeaderboardModal" class="hidden fixed inset-0 w-screen h-screen bg-white z-50 overflow-y-auto p-3 sm:p-5">
+    <div class="max-w-7xl mx-auto space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-sky-200 pb-2.5 sticky top-0 bg-white z-10">
+        <div>
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-sky-700">26-27_T2_S5_MQ52_L01 &bull; Full Screen View</span>
+          <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">View Reports &amp; LeaderBoard</h2>
+        </div>
+        <button type="button" onclick="closeReportsAndLeaderboardModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-extrabold text-xs cursor-pointer">✕ Back to Game</button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="border border-slate-200 rounded-xl p-3.5 bg-slate-50 space-y-1.5">
+          <h3 class="text-sm font-extrabold text-slate-900">Student Report</h3>
+          <div id="studentReportSummary" class="text-xs text-slate-700 space-y-1 font-semibold"></div>
+        </div>
+
+        <div class="border border-slate-200 rounded-xl p-3.5 bg-slate-50 space-y-2">
+          <h3 class="text-sm font-extrabold text-slate-900">LeaderBoard</h3>
+          <div class="overflow-x-auto max-h-56">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-slate-300 text-slate-700 font-extrabold">
+                  <th class="py-1.5 pr-2">#</th>
+                  <th class="py-1.5 pr-2">ID</th>
+                  <th class="py-1.5 pr-2">Name</th>
+                  <th class="py-1.5 pr-2">Score</th>
+                  <th class="py-1.5">Time</th>
+                </tr>
+              </thead>
+              <tbody id="modalLeaderBoardBody">
+                <tr><td colspan="5" class="py-2 text-slate-500">Loading leaderboard...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5 text-xs">
+        <div class="border border-sky-200 rounded-xl p-3 bg-sky-50/60 space-y-2">
+          <div class="font-extrabold text-sky-900 text-sm">Saved STT Files (up to 3 / Q)</div>
+          <div id="viewableSttFilesList" class="space-y-1.5 max-h-72 overflow-y-auto text-[11px] text-slate-800"></div>
+        </div>
+
+        <div class="border border-emerald-200 rounded-xl p-3 bg-emerald-50/60 space-y-2">
+          <div class="font-extrabold text-emerald-900 text-sm">Audio Recordings (up to 3 / Q)</div>
+          <div id="viewableAudioFilesList" class="space-y-1.5 max-h-72 overflow-y-auto text-[11px] text-slate-800"></div>
+        </div>
+
+        <div class="border border-cyan-200 rounded-xl p-3 bg-cyan-50/60 space-y-2">
+          <div class="font-extrabold text-cyan-900 text-sm">Previous &amp; Session Screenshots</div>
+          <div id="viewableScreenshotFilesList" class="space-y-1.5 max-h-72 overflow-y-auto text-[11px] text-slate-800"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="completionModal" onclick="handleCompletionBackdropClick(event)" class="hidden fixed inset-0 bg-slate-900/55 backdrop-blur-[1px] flex items-center justify-center p-4 z-[65]">
+    <div id="completionModalCard" class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border-2 border-emerald-400 text-center space-y-3.5 relative animate-pop">
+      <button type="button" onclick="closeCompletionModal()" aria-label="Close Pop-up" class="absolute top-3 right-3 w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-xs cursor-pointer">✕</button>
+      <div class="w-14 h-14 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto text-3xl font-extrabold">★</div>
+      <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">26-27_T2_S5_MQ52_L01 Complete!</h2>
+      <p class="text-xs sm:text-sm text-slate-600 font-medium">100% Score Submission, Recalled TTS &amp; Fullscreen Screenshot saved for Day <span id="sumDayNum">1</span>/3.</p>
+      <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-left text-xs sm:text-sm space-y-1.5">
+        <div class="flex justify-between"><span class="text-slate-500 font-semibold">Stu_ID (4):</span> <span class="font-bold text-indigo-700 font-mono" id="sumStudentId">--</span></div>
+        <div class="flex justify-between"><span class="text-slate-500 font-semibold">Name:</span> <span class="font-bold text-slate-800" id="sumStudentName">--</span></div>
+        <div class="flex justify-between"><span class="text-slate-500 font-semibold">26-27_T2_S5_MQ52_L01:</span> <span class="font-bold text-blue-700" id="sumL1">--</span></div>
+        <div class="flex justify-between"><span class="text-slate-500 font-semibold">Screenshot / LMS:</span> <span class="font-bold text-emerald-600" id="sumSyncStatus">Saved ✓</span></div>
+      </div>
+      <div class="flex flex-col sm:flex-row gap-2 pt-1">
+        <button type="button" onclick="openReportsAndLeaderboardModal(true)" class="flex-1 py-2.5 px-3 rounded-xl bg-cyan-600 hover:bg-cyan-700 text-white font-bold text-xs sm:text-sm cursor-pointer">View Reports &amp; LeaderBoard</button>
+        <a href="26-27_T2_S5_MQ52_L2.html" class="flex-1 py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm text-center">Next: Level 2 →</a>
+      </div>
+      <button type="button" onclick="closeCompletionModal()" class="w-full py-1.5 px-3 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs cursor-pointer">Close Pop-up</button>
+    </div>
+  </div>
+
+  <script>
+    const MAX_Q = 5;
+    const LEVEL_NUM = 1;
+    const LEVEL_TAG = "26-27_T2_S5_MQ52_L01";
+    const ADMIN_SHORT_CODE = "5B15";
+    const SKIP_PASSWORD = "DURAI";
+    const MAX_CHANCES_PER_ITEM_LANG = 3;
+    const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwvDb-bsKPiQZkpXcDjTdlTLWJQKDjOPQdp0eyPC7OLfcgvUYOGRm0V4-6BRpPHItad/exec";
+    const SCREENSHOT_DRIVE_FOLDER_ID = "1hr9EXGweLgDhYTyDwP-MyHJcc6-Ua2Fp";
+    const AUDIO_DRIVE_FOLDER_URL = "https://drive.google.com/drive/folders/1hr9EXGweLgDhYTyDwP-MyHJcc6-Ua2Fp?usp=drive_link";
+    const MONTHS_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const rawStuIdParam = (urlParams.get("stuId") || urlParams.get("studentId") || urlParams.get("code") || "5B1501010112345").trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+    const fullStuId15 = (rawStuIdParam || "5B1501010112345").padEnd(15, "0").slice(0, 15);
+    const shortCode4 = (urlParams.get("code") || fullStuId15.slice(0, 4)).trim().toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 4).padEnd(4, "0");
+    const isAdminUser = shortCode4 === ADMIN_SHORT_CODE;
+    const initialDayParam = Math.min(3, Math.max(1, Number(urlParams.get("day") || urlParams.get("trial") || 1) || 1));
+
+    function getMediumForDay(dayNum) {
+      const explicitMed = String(urlParams.get("medium") || "").trim().toUpperCase();
+      if (Number(dayNum) === 1) return "TA";
+      if (Number(dayNum) === 2 || Number(dayNum) === 3) return "EN";
+      return explicitMed === "EN" ? "EN" : "TA";
+    }
+
+    let currentMedium = getMediumForDay(initialDayParam);
+    let currentZoom = 1;
+    const MEDIUM_TEXT = {
+      EN: {
+        title: "Choose all 3 correct coin sets (5 × 1 = 5)",
+        howToPlay: "How to play: Select matching coins in Coin Helper and click OK to reveal options, pick all 3 right coin sets (avoiding the 1 distractor), and submit with 100% score.",
+        labels: ["A)", "B)", "C)", "D)"]
+      },
+      TA: {
+        title: "சரியான 3 விடைகளைத் தேர்ந்தெடு (5 × 1 = 5)",
+        howToPlay: "விளையாடும் முறை: நாணயப் பலகையில் சரியான நாணயங்களைத் தேர்ந்தெடுத்து OK அழுத்திய பிறகே விடைகள் காட்டப்படும்; 3 சரியான விடைகளைத் தேர்ந்தெடுத்து 100% மதிப்பெண்ணுடன் சமர்ப்பிக்கவும்.",
+        labels: ["அ)", "ஆ)", "இ)", "ஈ)"]
+      }
+    };
+
+    const userInputName = String(urlParams.get("name") || urlParams.get("studentName") || urlParams.get("firstName") || (isAdminUser ? "Admin" : "Student")).trim();
+    const userInputFirstName = String(urlParams.get("firstName") || userInputName).trim();
+    const userInputFatherName = String(urlParams.get("fatherName") || urlParams.get("lastName") || "").trim();
+
+    const lmsContext = {
+      gameCode: (urlParams.get("gameCode") || urlParams.get("game") || "MQ52").trim().toUpperCase(),
+      stuId15: fullStuId15,
+      studentId: fullStuId15,
+      shortCode: shortCode4,
+      userType: isAdminUser ? "Admin" : (urlParams.get("userType") || "Student").trim(),
+      std: (urlParams.get("std") || fullStuId15.charAt(0) || "5").trim().toUpperCase(),
+      name: userInputName || (isAdminUser ? "Admin" : "Student"),
+      firstName: userInputFirstName || (isAdminUser ? "Admin" : "Student"),
+      fatherName: userInputFatherName,
+      lastName: userInputFatherName,
+      gender: (urlParams.get("gender") || fullStuId15.charAt(1) || "B").trim().toUpperCase(),
+      genderSerial: (urlParams.get("genderSerial") || "15").trim(),
+      dob: (urlParams.get("dob") || "").trim(),
+      emis: (urlParams.get("emis") || "").trim(),
+      cell: (urlParams.get("cell") || "").trim(),
+      whatsapp: (urlParams.get("whatsapp") || "").trim(),
+      institution: urlParams.has("institution")
+        ? String(urlParams.get("institution") || "").trim()
+        : (urlParams.has("school") ? String(urlParams.get("school") || "").trim() : "Panchayat Union Primary School, Anjalam Melur"),
+      school: urlParams.has("institution")
+        ? String(urlParams.get("institution") || "").trim()
+        : (urlParams.has("school") ? String(urlParams.get("school") || "").trim() : "Panchayat Union Primary School, Anjalam Melur"),
+      place: urlParams.has("place") ? String(urlParams.get("place") || "").trim() : "Anjalam Melur",
+      state: urlParams.has("state") ? String(urlParams.get("state") || "").trim() : "Tamil Nadu",
+      country: urlParams.has("country") ? String(urlParams.get("country") || "").trim() : "India",
+      pin: urlParams.has("pin")
+        ? String(urlParams.get("pin") || "").trim()
+        : (urlParams.has("pinCode") ? String(urlParams.get("pinCode") || "").trim() : "630561")
+    };
+
+    function getThreeDistinctCoinSetsForAmount(amt) {
+      const n = Number(amt);
+      const pools = {
+        1:  [[1], [1], [1]],
+        2:  [[2], [1, 1], [1, 1]],
+        3:  [[2, 1], [1, 1, 1], [1, 2]],
+        4:  [[2, 2], [2, 1, 1], [1, 1, 2]],
+        5:  [[5], [2, 2, 1], [2, 1, 2]],
+        6:  [[5, 1], [2, 2, 2], [1, 5]],
+        8:  [[5, 2, 1], [2, 2, 2, 2], [5, 1, 2]],
+        10: [[10], [5, 5], [5, 2, 2, 1]],
+        12: [[10, 2], [5, 5, 2], [2, 10]],
+        15: [[10, 5], [5, 5, 5], [5, 10]]
+      };
+      const base = pools[n];
+      if (base) return base.slice(0, 3);
+      return [[n], [n], [n]];
+    }
+
+    function pickRandom(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+    function shuffleArray(a) {
+      const arr = [...a];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+    function renderCoinsHTML(coinsArr) {
+      return `<span class="inline-flex items-center gap-1 flex-wrap">${coinsArr.map(v =>
+        `<span class="indian-coin coin-${v}" title="₹${v}">₹${v}</span>`
+      ).join("")}</span>`;
+    }
+
+    function buildRandomizedQuestions() {
+      const roman = ["i)", "ii)", "iii)", "iv)", "v)"];
+      const q1Total = pickRandom([10, 20, 4, 2, 6, 8]);
+      const q2Total = pickRandom([4, 8, 12, 20]);
+      const q3Total = pickRandom([20, 4, 8, 12]);
+      const q4Pick = pickRandom([
+        { coins: [5, 2, 1], total: 8, ans: 4 },
+        { coins: [5, 1], total: 6, ans: 3 },
+        { coins: [2, 2], total: 4, ans: 2 },
+        { coins: [10, 2], total: 12, ans: 6 },
+        { coins: [5, 5], total: 10, ans: 5 }
+      ]);
+      const q5Pick = pickRandom([
+        { coins: [2, 2, 2, 2, 2, 2, 2, 2], total: 16, ans: 4 },
+        { coins: [1, 1, 1, 1, 1, 1, 1, 1], total: 8, ans: 2 },
+        { coins: [5, 5, 5, 5], total: 20, ans: 5 },
+        { coins: [2, 2, 2, 2], total: 8, ans: 2 }
+      ]);
+
+      const rawSpecs = [
+        { type: "text", amount: q1Total, num: 1, den: 2, ansVal: q1Total / 2 },
+        { type: "text", amount: q2Total, num: 3, den: 4, ansVal: (q2Total * 3) / 4 },
+        { type: "text", amount: q3Total, num: 1, den: 4, ansVal: q3Total / 4 },
+        { type: "coins", promptCoins: q4Pick.coins, amount: q4Pick.total, num: 1, den: 2, ansVal: q4Pick.ans },
+        { type: "coins", promptCoins: q5Pick.coins, amount: q5Pick.total, num: 1, den: 4, ansVal: q5Pick.ans }
+      ];
+
+      const allPossibleVals = [1, 2, 3, 4, 5, 6, 8, 10, 12, 15];
+      return rawSpecs.map((spec, idx) => {
+        const rightSets = getThreeDistinctCoinSetsForAmount(spec.ansVal);
+        const distractorVal = pickRandom(allPossibleVals.filter(v => v !== spec.ansVal));
+        const distractorCoins = getThreeDistinctCoinSetsForAmount(distractorVal)[0];
+
+        const options = shuffleArray([
+          { val: spec.ansVal, coins: rightSets[0], isCorrect: true },
+          { val: spec.ansVal, coins: rightSets[1], isCorrect: true },
+          { val: spec.ansVal, coins: rightSets[2], isCorrect: true },
+          { val: distractorVal, coins: distractorCoins, isCorrect: false }
+        ]);
+        const correctIndices = options.map((o, i) => o.isCorrect ? i : -1).filter(i => i >= 0);
+        return { roman: roman[idx], ...spec, options, correctIndices };
+      });
+    }
+
+    let currentDay = initialDayParam, currentRows = [],
+      selectedAnswers = Array.from({ length: MAX_Q }, () => []),
+      levelCompleted = false, levelStartTime = Date.now(), timerInterval = null,
+      autoAdvanceTimeout = null, synth = null, recognition = null;
+
+    let days = {
+      1: { correct: 0, seconds: 0, done: false },
+      2: { correct: 0, seconds: 0, done: false },
+      3: { correct: 0, seconds: 0, done: false }
+    };
+
+    const chanceCounts = {};
+    const savedSttRecords = [];
+    const sessionScreenshots = [];
+    const sessionRecordingLinks = [];
+    let sheetGameRecords = [];
+    const sttRecallToggle = {};
+    const audioRecallToggle = {};
+    const recalledTtsByQ = {};
+
+    let selectedHelperQuestionIdx = null;
+    const helperQuestionCheckedRight = {};
+    let helperTotalRupees = 10;
+    let helperFractionDen = 2;
+    let helperFractionNum = 1;
+    let chosenHelperCoins = [];
+
+    function getQNumberFromTag(tag) {
+      const m = String(tag || "").match(/(\d+)/);
+      return m ? Number(m[1]) : 1;
+    }
+
+    function resetMandatoryUsageTicks() {
+      selectedHelperQuestionIdx = null;
+      chosenHelperCoins = [];
+      for (let i = 1; i <= MAX_Q; i++) {
+        delete helperQuestionCheckedRight[i];
+        delete recalledTtsByQ[i];
+      }
+    }
+
+    function selectHelperQuestionCheckbox(qNum) {
+      const n = Number(qNum);
+      if (n >= 1 && n <= MAX_Q) {
+        if (selectedHelperQuestionIdx === n - 1) {
+          selectedHelperQuestionIdx = null;
+          chosenHelperCoins = [];
+          renderCoinHelper();
+          renderBoard();
+          return;
+        }
+        selectedHelperQuestionIdx = n - 1;
+        const row = currentRows[selectedHelperQuestionIdx];
+        if (row) {
+          helperTotalRupees = row.amount;
+          helperFractionNum = row.num;
+          helperFractionDen = row.den;
+        }
+        chosenHelperCoins = [];
+        renderCoinHelper();
+        renderBoard();
+      }
+    }
+
+    function setHelperFraction(num, den) {
+      helperFractionNum = num;
+      helperFractionDen = den;
+      renderCoinHelper();
+      renderBoard();
+    }
+
+    function setHelperTotal(val) {
+      helperTotalRupees = Number(val) || 4;
+      renderCoinHelper();
+      renderBoard();
+    }
+
+    function addHelperCoin(coinVal) {
+      if (chosenHelperCoins.length >= 12) return;
+      chosenHelperCoins.push(Number(coinVal));
+      renderCoinHelper();
+    }
+
+    function removeHelperCoinAt(idx) {
+      chosenHelperCoins.splice(idx, 1);
+      renderCoinHelper();
+    }
+
+    function clearHelperCoins() {
+      chosenHelperCoins = [];
+      renderCoinHelper();
+    }
+
+    function confirmHelperCoinsOk() {
+      if (selectedHelperQuestionIdx === null) {
+        showCenterAlert("Select Question First", "Please tick Q1–Q5 in the Coin Helper bar, choose the matching coins, and then click OK.", false);
+        return;
+      }
+      const qNum = selectedHelperQuestionIdx + 1;
+      const row = currentRows[selectedHelperQuestionIdx];
+      const targetVal = (helperTotalRupees * helperFractionNum) / helperFractionDen;
+      const chosenSum = chosenHelperCoins.reduce((a, b) => a + b, 0);
+
+      if (row && Math.abs(targetVal - row.ansVal) < 0.01 && chosenSum === targetVal && chosenHelperCoins.length > 0) {
+        helperQuestionCheckedRight[qNum] = true;
+        playSound("place");
+        setStatusReadout(`Q${qNum} coins confirmed (₹${chosenSum}) ✓ — Pick 3 right coin sets`);
+      } else {
+        helperQuestionCheckedRight[qNum] = false;
+        playSound("remove");
+        showCenterAlert("Check Coins", `Selected coins total ₹${chosenSum}. Please select the exact coins for Q${qNum} and click OK.`, false);
+      }
+      renderCoinHelper();
+      renderBoard();
+    }
+
+    function renderCoinHelper() {
+      const container = document.getElementById("coinHelperContainer");
+      if (!container) return;
+      const chosenSum = chosenHelperCoins.reduce((a, b) => a + b, 0);
+
+      const totals = [2, 4, 6, 8, 10, 12, 16, 20];
+      const totalBtns = totals.map(t =>
+        `<button type="button" onclick="setHelperTotal(${t})" data-tip="Amount ₹${t}" class="px-1.5 py-0.5 rounded border text-[11px] font-extrabold cursor-pointer ${helperTotalRupees === t ? 'bg-sky-600 text-white border-sky-700' : 'bg-white text-slate-700 border-slate-300 hover:bg-sky-50'}">₹${t}</button>`
+      ).join("");
+
+      const fracs = [
+        { num: 1, den: 2, label: "1/2" },
+        { num: 1, den: 4, label: "1/4" },
+        { num: 3, den: 4, label: "3/4" }
+      ];
+      const fracBtns = fracs.map(f =>
+        `<button type="button" onclick="setHelperFraction(${f.num},${f.den})" data-tip="Fraction ${f.label}" class="px-2 py-0.5 rounded border text-[11px] font-extrabold cursor-pointer ${(helperFractionNum === f.num && helperFractionDen === f.den) ? 'bg-amber-500 text-slate-950 border-amber-600' : 'bg-white text-slate-700 border-slate-300 hover:bg-amber-50'}">${f.label}</button>`
+      ).join("");
+
+      const coinPickerBtns = [1, 2, 5, 10].map(cVal =>
+        `<button type="button" onclick="addHelperCoin(${cVal})" data-tip="Add ₹${cVal} coin" class="indian-coin coin-${cVal} cursor-pointer hover:scale-105 transition">₹${cVal}</button>`
+      ).join("");
+
+      const chosenCoinsHTML = chosenHelperCoins.length
+        ? chosenHelperCoins.map((cVal, idx) =>
+            `<button type="button" onclick="removeHelperCoinAt(${idx})" title="Remove ₹${cVal}" class="indian-coin coin-${cVal} cursor-pointer hover:opacity-80">₹${cVal}</button>`
+          ).join("")
+        : `<span class="text-[11px] text-slate-400 font-semibold">Pick coins →</span>`;
+
+      const checkboxesHTML = Array.from({ length: MAX_Q }, (_, idx) => {
+        const qNum = idx + 1;
+        const isSel = selectedHelperQuestionIdx === idx;
+        const isRight = Boolean(helperQuestionCheckedRight[qNum]);
+        const stateCls = isRight ? "verified-right" : (isSel ? "selected-q" : "");
+        return `<label class="helper-q-chk-label ${stateCls}" data-tip="Link Coin Helper to Q${qNum}"><input type="checkbox" ${isSel ? "checked" : ""} onchange="selectHelperQuestionCheckbox(${qNum})" class="w-3 h-3 cursor-pointer" /><span>Q${qNum}${isRight ? "✓" : ""}</span></label>`;
+      }).join("");
+
+      container.innerHTML = `
+        <div class="coin-helper-panel">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-1 flex-wrap">
+              <span class="text-[11px] font-extrabold text-slate-700 uppercase tracking-wide mr-0.5">Amount:</span>
+              ${totalBtns}
+              <span class="mx-1 text-slate-400 font-bold">•</span>
+              ${fracBtns}
+              <span class="mx-1 text-slate-400 font-bold">•</span>
+              <span class="text-[11px] font-extrabold text-slate-700 mr-0.5">Coins:</span>
+              <span class="inline-flex items-center gap-1">${coinPickerBtns}</span>
+            </div>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <div class="bg-slate-800 border border-slate-700 text-white px-2 py-1 rounded-md text-[11.5px] font-extrabold flex items-center gap-1.5 flex-wrap">
+                <span>${helperFractionNum}/${helperFractionDen} of ₹${helperTotalRupees}</span>
+                <span class="text-slate-400">|</span>
+                <span class="inline-flex items-center gap-1 flex-wrap">${chosenCoinsHTML}</span>
+                <span class="text-sky-300 font-mono">= ₹${chosenSum}</span>
+                <button type="button" onclick="confirmHelperCoinsOk()" data-tip="Confirm chosen coins" class="px-2 py-0.5 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-[10.5px] font-black cursor-pointer">OK</button>
+                <button type="button" onclick="clearHelperCoins()" data-tip="Clear chosen coins" class="px-1.5 py-0.5 rounded bg-slate-700 hover:bg-slate-600 text-[10px] text-slate-200 cursor-pointer">✕</button>
+              </div>
+              <span class="inline-flex items-center gap-1">${checkboxesHTML}</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function handleSttButtonAction(e, contextTag) { toggleSpeechToText(contextTag); }
+    function isSttRecallOn(tag) { return Boolean(sttRecallToggle[tag]); }
+    function toggleSttRecallMode(tag) {
+      sttRecallToggle[tag] = !isSttRecallOn(tag);
+      renderBoard();
+    }
+
+    function recallAllTtsTextsOnScreen() {
+      currentRows.forEach((row, idx) => {
+        const qNum = idx + 1;
+        recalledTtsByQ[qNum] = currentMedium === "TA"
+          ? `ரூபாய் ${row.amount} இல் ${row.num}/${row.den} பகுதி = ₹${row.ansVal}`
+          : `${row.num}/${row.den} of ₹${row.amount} = ₹${row.ansVal}`;
+      });
+      renderBoard();
+    }
+
+    function getChanceKey(feature, contextTag, lang = currentMedium) {
+      return `${feature}_${lang}_${String(contextTag || "q1").toLowerCase()}`;
+    }
+    function getUsedChances(feature, contextTag, lang = currentMedium) {
+      return Number(chanceCounts[getChanceKey(feature, contextTag, lang)] || 0);
+    }
+    function consumeChance(feature, contextTag, lang = currentMedium) {
+      const k = getChanceKey(feature, contextTag, lang);
+      const cur = Number(chanceCounts[k] || 0);
+      if (!isAdminUser && cur >= MAX_CHANCES_PER_ITEM_LANG) return false;
+      chanceCounts[k] = cur + 1;
+      return true;
+    }
+
+    const EN_ONES = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"];
+    const EN_TEENS = ["ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"];
+    const EN_TENS = ["", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"];
+    const TA_ONES = ["பூஜ்ஜியம்", "ஒன்று", "இரண்டு", "மூன்று", "நான்கு", "ஐந்து", "ஆறு", "ஏழு", "எட்டு", "ஒன்பது"];
+    const TA_TENS = ["", "பத்து", "இருபது", "முப்பது", "நாற்பது", "ஐம்பது", "அறுபது", "எழுபது", "எண்பது", "தொண்ணூறு"];
+
+    function sanitizeChildSafeSttText(rawText) { return String(rawText || "").replace(/\s+/g, " ").trim() || "clear speech"; }
+    function numberToEnglishWords(n) {
+      const num = Math.floor(Math.abs(Number(n) || 0));
+      if (num < 10) return EN_ONES[num];
+      if (num < 20) return EN_TEENS[num - 10];
+      if (num < 100) {
+        const t = Math.floor(num / 10), o = num % 10;
+        return o ? `${EN_TENS[t]} ${EN_ONES[o]}` : EN_TENS[t];
+      }
+      return String(num);
+    }
+    function numberToTamilWords(n) {
+      const num = Math.floor(Math.abs(Number(n) || 0));
+      if (num < 10) return TA_ONES[num];
+      if (num < 20) return TA_ONES[num];
+      if (num < 100) {
+        const t = Math.floor(num / 10), o = num % 10;
+        return o ? `${TA_TENS[t]} ${TA_ONES[o]}` : TA_TENS[t];
+      }
+      return String(num);
+    }
+    function convertDigitsToWords(rawText, lang = currentMedium) {
+      const converter = lang === "TA" ? numberToTamilWords : numberToEnglishWords;
+      return sanitizeChildSafeSttText(String(rawText || "").replace(/(\d+)/g, (m) => converter(m)));
+    }
+    function textToBase64Utf8(str) {
+      const bytes = new TextEncoder().encode(String(str || ""));
+      let bin = "";
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin);
+    }
+
+    function saveStudentSttToDrive(contextTag, wordsText, rawText, chanceNum) {
+      const now = new Date();
+      const safeWordsText = sanitizeChildSafeSttText(wordsText);
+      const tagLower = String(contextTag || "q1").toLowerCase();
+      const qNum = getQNumberFromTag(tagLower);
+      const qKey = `Q${qNum}`;
+      const fileName = buildMediaFileName(qKey, "txt", now, "ST");
+      savedSttRecords.push({
+        slotTag: tagLower, questionId: qKey, medium: currentMedium,
+        chance: chanceNum, wordsText: safeWordsText, rawText,
+        fileName, viewUrl: AUDIO_DRIVE_FOLDER_URL, savedAt: now.toLocaleTimeString()
+      });
+      setStatusReadout(`[${qKey} • ${currentMedium}] STT: "${safeWordsText}"`);
+      renderBoard();
+
+      const sttFileContent = `Stu_ID: ${lmsContext.stuId15}\nName: ${lmsContext.name}\nGame: ${lmsContext.gameCode}\nLevel: ${LEVEL_TAG}\nQuestion: ${qKey}\nMedium: ${currentMedium}\nWords: ${safeWordsText}\nSavedAt: ${formatDriveDateDDMMMYY(now)} ${now.toLocaleTimeString()}\n`;
+      fetch(GOOGLE_SCRIPT_URL, {
+        method: "POST", mode: "no-cors",
+        headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
+        body: new URLSearchParams({
+          action: "saveSTT", folderId: SCREENSHOT_DRIVE_FOLDER_ID,
+          gameCode: lmsContext.gameCode, shortCode: lmsContext.shortCode,
+          stuId: lmsContext.stuId15, studentName: lmsContext.name,
+          level: String(LEVEL_NUM), levelTag: LEVEL_TAG,
+          questionId: qKey, mediaType: "ST", dayId: `L1-D${currentDay}`,
+          medium: currentMedium, chance: String(chanceNum),
+          sttWords: safeWordsText, fileName, audioMime: "text/plain",
+          audioBase64: textToBase64Utf8(sttFileContent)
+        }).toString()
+      }).catch(() => {});
+    }
+
+    function formatDriveDateDDMMMYY(d = new Date()) {
+      return `${String(d.getDate()).padStart(2, "0")}${MONTHS_SHORT[d.getMonth()]}${String(d.getFullYear()).slice(-2)}`;
+    }
+    function formatDriveTimeHHMMSS(d = new Date()) {
+      return `${String(d.getHours()).padStart(2, "0")}${String(d.getMinutes()).padStart(2, "0")}${String(d.getSeconds()).padStart(2, "0")}`;
+    }
+    function buildMediaFileName(questionId, ext, now = new Date(), mediaTag = "AU") {
+      const gTok = String(lmsContext.gameCode || "MQ52").toUpperCase().replace(/[^A-Z0-9]/g, "") || "MQ52";
+      const sTok = String(lmsContext.shortCode || ADMIN_SHORT_CODE).toUpperCase().slice(0, 4).padEnd(4, "0");
+      const qTok = String(questionId || "Q1").toUpperCase().startsWith("Q") ? String(questionId).toUpperCase() : `Q${questionId}`;
+      const mTok = String(mediaTag || "AU").toUpperCase() === "ST" ? "ST" : "AU";
+      return `${gTok}_${sTok}_L${LEVEL_NUM}_${qTok}_${mTok}_${formatDriveDateDDMMMYY(now)}-${formatDriveTimeHHMMSS(now)}.${ext}`;
+    }
+
+    function showCenterAlert(title, message, isError = false) {
+      const modal = document.getElementById("centerAlertModal");
+      if (!modal) return;
+      document.getElementById("centerAlertTitle").textContent = title || "Notice";
+      document.getElementById("centerAlertText").textContent = message || "";
+      document.getElementById("centerAlertIcon").textContent = isError ? "!" : "✓";
+      modal.classList.remove("hidden");
+    }
+    function closeCenterAlert() { document.getElementById("centerAlertModal")?.classList.add("hidden"); }
+
+    function syncStudentTopRow() {
+      const idNameEl = document.getElementById("topBarStuIdentity");
+      if (idNameEl) idNameEl.textContent = `${lmsContext.shortCode} • ${lmsContext.name}`;
+    }
+
+    const AUDIO_MODES = ["record", "stop", "play", "save"];
+    const audioSlots = {};
+    let tooltipHideTimer = null;
+    let longPressTimer = null;
+
+    function showUniversalTooltip(text, durationMs = 2400) {
+      if (!text) return;
+      const toast = document.getElementById("universalTooltipToast");
+      if (!toast) return;
+      toast.textContent = text;
+      toast.classList.add("visible");
+      if (tooltipHideTimer) clearTimeout(tooltipHideTimer);
+      tooltipHideTimer = setTimeout(() => toast.classList.remove("visible"), durationMs);
+    }
+    function initUniversalTooltips() {
+      document.addEventListener("mouseover", (e) => {
+        const el = e.target.closest?.("[data-tip]");
+        if (el) showUniversalTooltip(el.getAttribute("data-tip"), 2200);
+      }, { passive: true });
+      document.addEventListener("touchstart", (e) => {
+        const el = e.target.closest?.("[data-tip]");
+        if (!el) return;
+        const tip = el.getAttribute("data-tip");
+        if (longPressTimer) clearTimeout(longPressTimer);
+        longPressTimer = setTimeout(() => showUniversalTooltip(tip, 2800), 420);
+      }, { passive: true });
+      document.addEventListener("touchend", () => { if (longPressTimer) { clearTimeout(longPressTimer); longPressTimer = null; } }, { passive: true });
+    }
+
+    function getAudioSlot(key) {
+      if (!audioSlots[key]) {
+        audioSlots[key] = { mode: "record", mediaRecorder: null, stream: null, chunks: [], blob: null, url: "", previewAudio: null, seconds: 0, interval: null, uploaded: false };
+      }
+      return audioSlots[key];
+    }
+    function stopSlotTimer(slot) { if (slot?.interval) { clearInterval(slot.interval); slot.interval = null; } }
+    function stopSlotPreview(slot) { if (slot?.previewAudio) { try { slot.previewAudio.pause(); slot.previewAudio.currentTime = 0; } catch (e) {} } }
+    function cleanupSlotRecorder(slot) {
+      if (!slot) return;
+      stopSlotTimer(slot);
+      if (slot.mediaRecorder?.state === "recording") { try { slot.mediaRecorder.stop(); } catch (e) {} }
+      if (slot.stream) { try { slot.stream.getTracks().forEach(t => t.stop()); } catch (e) {} slot.stream = null; }
+      slot.mediaRecorder = null;
+    }
+    function resetAllAudioSlots() {
+      Object.keys(audioSlots).forEach(k => { cleanupSlotRecorder(audioSlots[k]); stopSlotPreview(audioSlots[k]); delete audioSlots[k]; });
+    }
+
+    function getAudioCycleMeta(mode, key) {
+      switch (mode) {
+        case "record": return { icon: "●", cls: "audio-mode-record", tip: `[${key}] Record` };
+        case "stop": return { icon: "■", cls: "audio-mode-stop", tip: `[${key}] Stop` };
+        case "play": return { icon: "▶", cls: "audio-mode-play", tip: `[${key}] Play` };
+        case "save": return { icon: "☁", cls: "audio-mode-save", tip: `[${key}] Save` };
+        default: return { icon: "●", cls: "audio-mode-record", tip: `[${key}] Record` };
+      }
+    }
+    function setSlotAudioMode(key, nextMode) {
+      const slot = getAudioSlot(key);
+      slot.mode = AUDIO_MODES.includes(nextMode) ? nextMode : "record";
+      renderBoard();
+    }
+
+    async function handleAudioCycleButton(contextTag = "q1") {
+      const slot = getAudioSlot(contextTag);
+      if (slot.mode === "record") {
+        if (!isAdminUser && getUsedChances("REC", contextTag, currentMedium) >= MAX_CHANCES_PER_ITEM_LANG) return;
+        if (!consumeChance("REC", contextTag, currentMedium)) return;
+        const started = await startSlotRecording(contextTag);
+        if (started) setSlotAudioMode(contextTag, "stop");
+        renderBoard();
+        return;
+      }
+      if (slot.mode === "stop") {
+        stopSlotTimer(slot);
+        if (slot.mediaRecorder?.state === "recording") { try { slot.mediaRecorder.stop(); } catch (e) {} }
+        setSlotAudioMode(contextTag, "play");
+        return;
+      }
+      if (slot.mode === "play") {
+        if (!slot.blob) { setSlotAudioMode(contextTag, "record"); return; }
+        if (!slot.url) slot.url = URL.createObjectURL(slot.blob);
+        stopSlotPreview(slot);
+        slot.previewAudio = new Audio(slot.url);
+        slot.previewAudio.play().catch(() => {});
+        setSlotAudioMode(contextTag, "save");
+        return;
+      }
+      if (slot.mode === "save") {
+        stopSlotPreview(slot);
+        if (slot.blob) await uploadSlotRecordingNow(contextTag);
+        setSlotAudioMode(contextTag, "record");
+      }
+    }
+
+    function setStatusReadout(msg) {
+      const el = document.getElementById("liveStatusReadout");
+      if (el) el.textContent = msg;
+    }
+
+    function adjustZoom(delta) {
+      currentZoom = Math.min(1.4, Math.max(0.7, Number((currentZoom + delta).toFixed(2))));
+      const root = document.getElementById("captureRoot");
+      if (root) root.style.transform = `scale(${currentZoom})`;
+    }
+    function toggleFullScreenMode() {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+      else document.exitFullscreen?.().catch(() => {});
+    }
+
+    async function fetchSheetGameRecords() {
+      try {
+        const dashRes = await fetch(`${GOOGLE_SCRIPT_URL}?action=getDashboard&gameCode=${encodeURIComponent(lmsContext.gameCode)}&_t=${Date.now()}`, { cache: "no-store" });
+        const dashData = await dashRes.json();
+        if (dashData && dashData.ok) {
+          if (Array.isArray(dashData.records)) {
+            sheetGameRecords = dashData.records.filter(r => Number(r.level) === LEVEL_NUM);
+          }
+          if (dashData.screenshotsByStudent && dashData.screenshotsByStudent[lmsContext.shortCode]) {
+            const gMap = dashData.screenshotsByStudent[lmsContext.shortCode][lmsContext.gameCode] || {};
+            Object.keys(gMap).forEach(ldKey => {
+              const item = gMap[ldKey];
+              if (item && item.viewUrl && !sessionScreenshots.some(s => s.viewUrl === item.viewUrl)) {
+                sessionScreenshots.push({
+                  levelTag: LEVEL_TAG,
+                  day: ldKey,
+                  fileName: item.fileName || ldKey,
+                  viewUrl: item.viewUrl,
+                  savedAt: `${item.date || ""} ${item.time || ""}`.trim()
+                });
+              }
+            });
+          }
+        }
+      } catch (e) {}
+    }
+
+    function openReportsAndLeaderboardModal() {
+      const modal = document.getElementById("reportsLeaderboardModal");
+      if (!modal) return;
+      modal.classList.remove("hidden");
+      const reportEl = document.getElementById("studentReportSummary");
+      if (reportEl) {
+        reportEl.innerHTML = `
+          <div>Stu_ID: <span class="font-mono font-extrabold text-indigo-800">${lmsContext.shortCode}</span> (${lmsContext.stuId15})${isAdminUser ? ' <span class="text-amber-700 font-black">[Admin]</span>' : ""}</div>
+          <div>Name: <span class="font-extrabold text-slate-900">${lmsContext.name}</span> &bull; Medium: <span class="font-extrabold text-teal-800">${currentMedium}</span> (Day ${currentDay}/3)</div>
+          <div>Institution: <span class="text-slate-800">${lmsContext.institution}</span></div>
+          <div>Score: <span class="font-extrabold text-emerald-700">${days[currentDay].correct}/${MAX_Q}</span> &bull; Time: <span class="font-mono font-extrabold text-sky-800">${formatSec(totalElapsed())}</span></div>
+        `;
+      }
+      const lbBody = document.getElementById("modalLeaderBoardBody");
+      if (lbBody) {
+        const sorted = [...sheetGameRecords].sort((a, b) => Number(b.rawScore || 0) - Number(a.rawScore || 0));
+        lbBody.innerHTML = sorted.length
+          ? sorted.slice(0, 15).map((r, i) => `
+            <tr class="border-b border-slate-200">
+              <td class="py-1 pr-2 font-extrabold text-amber-700">#${i + 1}</td>
+              <td class="py-1 pr-2 font-mono font-extrabold text-sky-800">${r.shortCode || ""}</td>
+              <td class="py-1 pr-2 font-bold text-slate-900">${r.studentName || ""}</td>
+              <td class="py-1 pr-2 font-mono font-bold text-emerald-700">${r.score || ""}</td>
+              <td class="py-1 font-mono text-slate-700">${r.usedTime || ""}</td>
+            </tr>`).join("")
+          : `<tr><td colspan="5" class="py-2 text-slate-500">No submissions recorded yet.</td></tr>`;
+      }
+      const sttListEl = document.getElementById("viewableSttFilesList");
+      if (sttListEl) {
+        sttListEl.innerHTML = savedSttRecords.length
+          ? savedSttRecords.map(s => `<div class="bg-white border border-sky-200 rounded-lg p-1.5"><b>${s.questionId} (${s.medium})</b>: "${s.wordsText}" <span class="text-slate-400">(${s.savedAt})</span></div>`).join("")
+          : `<div class="text-slate-500 py-2">No STT files saved yet.</div>`;
+      }
+      const audListEl = document.getElementById("viewableAudioFilesList");
+      if (audListEl) {
+        audListEl.innerHTML = sessionRecordingLinks.length
+          ? sessionRecordingLinks.map(a => `<div class="bg-white border border-emerald-200 rounded-lg p-1.5 flex items-center justify-between gap-1"><span class="truncate font-mono text-[10px]">${a.fileName}</span><button type="button" onclick="new Audio('${a.audioDataUrl}').play().catch(()=>{})" class="px-2 py-0.5 rounded bg-emerald-600 text-white font-bold text-[10px] cursor-pointer">▶</button></div>`).join("")
+          : `<div class="text-slate-500 py-2">No audio recordings saved yet.</div>`;
+      }
+      const shotListEl = document.getElementById("viewableScreenshotFilesList");
+      if (shotListEl) {
+        shotListEl.innerHTML = sessionScreenshots.length
+          ? sessionScreenshots.map(s => `<div class="bg-white border border-cyan-200 rounded-lg p-1.5 flex items-center justify-between gap-1"><span class="truncate font-mono text-[10px]">${s.day}: ${s.fileName} (${s.savedAt})</span>${s.viewUrl ? `<a href="${s.viewUrl}" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 rounded bg-cyan-600 text-white font-bold text-[10px] shrink-0">View ↗</a>` : ""}</div>`).join("")
+          : `<div class="text-slate-500 py-2">No screenshots saved yet.</div>`;
+      }
+    }
+    function closeReportsAndLeaderboardModal() { document.getElementById("reportsLeaderboardModal")?.classList.add("hidden"); }
+
+    function setMedium(m) {
+      currentMedium = m === "TA" ? "TA" : "EN";
+      document.getElementById("langEnBtn").className = currentMedium === "EN" ? "bg-teal-500 text-slate-950 px-1.5 py-0.5 cursor-pointer" : "bg-slate-700 text-slate-200 px-1.5 py-0.5 cursor-pointer";
+      document.getElementById("langTaBtn").className = currentMedium === "TA" ? "bg-teal-500 text-slate-950 px-1.5 py-0.5 cursor-pointer" : "bg-slate-700 text-slate-200 px-1.5 py-0.5 cursor-pointer";
+      applyMediumHeaders();
+      renderCoinHelper();
+      renderBoard();
+    }
+
+    function applyMediumHeaders() {
+      syncStudentTopRow();
+      const p = MEDIUM_TEXT[currentMedium];
+      document.getElementById("mainQuestionTitle").textContent = p.title;
+      document.getElementById("howToPlayScrollingTrack").textContent = p.howToPlay;
+    }
+
+    function speakText(txt, qNum = 0, explicitLang = null) {
+      if (qNum >= 1 && qNum <= MAX_Q) {
+        recalledTtsByQ[qNum] = txt;
+        renderBoard();
+      }
+      if (!("speechSynthesis" in window)) return;
+      const targetLang = explicitLang || (currentMedium === "TA" ? "ta-IN" : "en-IN");
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(txt);
+        u.lang = targetLang;
+        u.rate = 0.95;
+        window.speechSynthesis.speak(u);
+      } catch (e) {}
+    }
+
+    function speakHowToPlay() {
+      const langCode = currentMedium === "TA" ? "ta-IN" : "en-IN";
+      speakText(`${MEDIUM_TEXT[currentMedium].title} ${MEDIUM_TEXT[currentMedium].howToPlay}`, 0, langCode);
+    }
+
+    function playSound(t) {
+      try {
+        if (typeof Tone === "undefined") return;
+        if (!synth) { synth = new Tone.PolySynth(Tone.Synth).toDestination(); synth.volume.value = -10; }
+        const ctx = typeof Tone.getContext === "function" ? Tone.getContext() : Tone.context;
+        if (ctx && ctx.state !== "running") Tone.start();
+        if (t === "place") synth.triggerAttackRelease("C5", "16n");
+        else if (t === "remove") synth.triggerAttackRelease("A4", "16n");
+        else if (t === "success") synth.triggerAttackRelease(["C5", "E5", "G5", "C6"], "8n");
+      } catch (e) {}
+    }
+
+    function formatSec(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      return `${String(Math.floor(s / 3600)).padStart(2, "0")}:${String(Math.floor((s % 3600) / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+    }
+    function totalElapsed() { return days[1].seconds + days[2].seconds + days[3].seconds; }
+    function startTimer() {
+      if (timerInterval) clearInterval(timerInterval);
+      levelStartTime = Date.now();
+      timerInterval = setInterval(() => {
+        if (!levelCompleted) {
+          days[currentDay].seconds = Math.floor((Date.now() - levelStartTime) / 1000);
+          document.getElementById("timerDisplay").textContent = formatSec(totalElapsed());
+        }
+      }, 1000);
+    }
+
+    function setupDay(dNum) {
+      if (autoAdvanceTimeout) clearTimeout(autoAdvanceTimeout);
+      resetAllAudioSlots();
+      resetMandatoryUsageTicks();
+      currentDay = dNum;
+      levelCompleted = false;
+      setMedium(getMediumForDay(dNum));
+      selectedAnswers = Array.from({ length: MAX_Q }, () => []);
+      currentRows = buildRandomizedQuestions();
+      helperTotalRupees = currentRows[0].amount;
+      helperFractionNum = currentRows[0].num;
+      helperFractionDen = currentRows[0].den;
+
+      document.getElementById("checkBtn").classList.remove("hidden");
+      document.getElementById("clearBtn").classList.remove("hidden");
+      document.getElementById("feedbackBanner").classList.add("hidden");
+      document.getElementById("dayBadge").textContent = `D${currentDay}/3`;
+      renderCoinHelper();
+      applyMediumHeaders();
+      startTimer();
+      renderBoard();
+    }
+
+    function startDay(dNum, savePrev) {
+      if (savePrev && currentDay !== dNum && !levelCompleted) syncSheet();
+      setupDay(dNum);
+    }
+
+    function clearCurrentSlots() {
+      if (levelCompleted) return;
+      playSound("remove");
+      selectedAnswers = Array.from({ length: MAX_Q }, () => []);
+      document.getElementById("feedbackBanner").classList.add("hidden");
+      renderBoard();
+    }
+
+    function selectMcqOption(qIdx, optIdx) {
+      if (levelCompleted) return;
+      const qNum = qIdx + 1;
+      if (!helperQuestionCheckedRight[qNum]) {
+        showCenterAlert("Coin Helper Confirmation Required", `Please tick Q${qNum} in the Coin Helper bar, choose the matching coins, and click OK first to reveal & select answers.`, false);
+        return;
+      }
+      const arr = Array.isArray(selectedAnswers[qIdx]) ? [...selectedAnswers[qIdx]] : [];
+      const existingPos = arr.indexOf(optIdx);
+      if (existingPos >= 0) {
+        arr.splice(existingPos, 1);
+        playSound("remove");
+      } else {
+        arr.push(optIdx);
+        playSound("place");
+      }
+      selectedAnswers[qIdx] = arr;
+      renderBoard();
+    }
+
+    function isQuestionAnsweredCorrectly(row, pickedArr) {
+      const picked = Array.isArray(pickedArr) ? [...new Set(pickedArr)].sort((a, b) => a - b) : [];
+      const expected = [...row.correctIndices].sort((a, b) => a - b);
+      return picked.length === expected.length && picked.every((v, i) => v === expected[i]);
+    }
+
+    function renderAudioControlsCell(tag, qNum) {
+      const slot = getAudioSlot(tag);
+      const meta = getAudioCycleMeta(slot.mode, tag);
+      const recLeft = Math.max(0, MAX_CHANCES_PER_ITEM_LANG - getUsedChances("REC", tag, currentMedium));
+      const sttLeft = Math.max(0, MAX_CHANCES_PER_ITEM_LANG - getUsedChances("STT", tag, currentMedium));
+
+      return `
+        <button type="button" ${(!isAdminUser && sttLeft <= 0) ? "disabled" : ""} onclick="handleSttButtonAction(event, '${tag}')" data-tip="${currentMedium} STT (${sttLeft}/3)" class="stt-cycle-btn">🎤${sttLeft}</button>
+        <button type="button" onclick="toggleSttRecallMode('${tag}')" data-tip="STT Recall" class="toggle-pill-btn ${isSttRecallOn(tag) ? 'active-on' : 'active-off'}">↺</button>
+        <button type="button" ${(!isAdminUser && slot.mode === "record" && recLeft <= 0) ? "disabled" : ""} onclick="handleAudioCycleButton('${tag}')" data-tip="${meta.tip}" class="audio-cycle-btn ${meta.cls}">${meta.icon}${recLeft}</button>
+      `;
+    }
+
+    function renderBoard() {
+      const tbody = document.getElementById("questionsAnswersTableBody");
+      tbody.innerHTML = "";
+      const optLabels = MEDIUM_TEXT[currentMedium].labels;
+
+      currentRows.forEach((row, idx) => {
+        const qNum = idx + 1;
+        const qKeyStr = `Q${qNum}`;
+        const tag = currentMedium === "EN" ? `q${qNum}` : `a${qNum}`;
+        const isAnswerUnlocked = Boolean(helperQuestionCheckedRight[qNum]);
+        const pickedList = Array.isArray(selectedAnswers[idx]) ? selectedAnswers[idx] : [];
+
+        const fracHTML = `<span class="frac"><span class="frac-num">${row.num}</span><span class="frac-den">${row.den}</span></span>`;
+        let questionHTML = "";
+        if (row.type === "text") {
+          questionHTML = currentMedium === "TA"
+            ? `<span class="font-extrabold text-sky-900 mr-1.5">${row.roman}</span> <span>₹${row.amount} இல் ${fracHTML} பகுதி = _________</span>`
+            : `<span class="font-extrabold text-sky-900 mr-1.5">${row.roman}</span> <span>${fracHTML} of ₹${row.amount} = _________</span>`;
+        } else {
+          questionHTML = currentMedium === "TA"
+            ? `<span class="font-extrabold text-sky-900 mr-1.5">${row.roman}</span> <span class="inline-flex items-center gap-1.5 flex-wrap">${renderCoinsHTML(row.promptCoins)} <span>-இதில் ${fracHTML} பகுதி = _________</span></span>`
+            : `<span class="font-extrabold text-sky-900 mr-1.5">${row.roman}</span> <span class="inline-flex items-center gap-1.5 flex-wrap"><span>${fracHTML} of</span> ${renderCoinsHTML(row.promptCoins)} <span>= _________</span></span>`;
+        }
+
+        const optionsHTML = row.options.map((opt, oIdx) => {
+          const isSelected = isAnswerUnlocked && pickedList.includes(oIdx);
+          const showCorrectTick = isAnswerUnlocked && levelCompleted && isSelected && opt.isCorrect;
+          const cls = showCorrectTick ? "correct" : (isSelected ? "selected" : "");
+          const optionContent = isAnswerUnlocked
+            ? `${renderCoinsHTML(opt.coins)}${showCorrectTick ? `<span class="text-emerald-700 font-black text-xs">✓</span>` : ""}`
+            : `<span class="text-[11px] font-extrabold text-slate-400">Locked</span>`;
+
+          return `
+            <button type="button" ${levelCompleted ? "disabled" : ""} onclick="selectMcqOption(${idx}, ${oIdx})"
+              data-tip="${isAnswerUnlocked ? `Option ${optLabels[oIdx]} (multi-select)` : `Tick Q${qNum} in Coin Helper, choose coins & click OK to reveal`}"
+              class="mcq-option-btn ${cls}">
+              <span class="font-extrabold text-xs text-slate-800">${optLabels[oIdx]}</span>
+              ${optionContent}
+            </button>
+          `;
+        }).join("");
+
+        const ttsSpeakArg = currentMedium === "TA"
+          ? `ரூபாய் ${row.amount} இல் ${row.num} கீழ் ${row.den} பகுதி எவ்வளவு?`
+          : `What is ${row.num} by ${row.den} of ${row.amount} rupees?`;
+        const ttsLangArg = currentMedium === "TA" ? "ta-IN" : "en-IN";
+
+        const latestStt = isSttRecallOn(tag)
+          ? savedSttRecords.filter(s => s.questionId === qKeyStr && s.medium === currentMedium).slice(-1)[0]
+          : null;
+        const recalledTtsText = recalledTtsByQ[qNum] || "";
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>
+            <div class="flex items-center justify-between gap-1.5 flex-wrap">
+              <div class="font-bold text-slate-900 text-[13px] leading-snug">${questionHTML}</div>
+              ${recalledTtsText ? `<span class="text-[10.5px] font-extrabold text-emerald-900 bg-emerald-50 border border-emerald-300 rounded px-1.5 py-0.5">🔊 ${recalledTtsText}</span>` : ""}
+              ${latestStt ? `<span class="text-[10.5px] font-extrabold text-sky-900 bg-sky-50 border border-sky-300 rounded px-1.5 py-0.5">🎤 "${latestStt.wordsText}"</span>` : ""}
+            </div>
+          </td>
+          <td>
+            <div id="opt-group-${idx}" class="flex flex-wrap items-center gap-1.5">
+              ${optionsHTML}
+            </div>
+          </td>
+          <td class="media-action-cell text-right">
+            <div class="inline-flex items-center justify-end gap-0.5 w-auto">
+              <button type="button" onclick="speakText('${ttsSpeakArg}', ${qNum}, '${ttsLangArg}')" data-tip="Listen to Q${qNum}" class="tts-btn">🔊</button>
+              ${renderAudioControlsCell(tag, qNum)}
+            </div>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function showBanner(msg, type) {
+      const b = document.getElementById("feedbackBanner");
+      const cls = {
+        success: "bg-emerald-100 text-emerald-900 border-emerald-300",
+        warning: "bg-amber-100 text-amber-900 border-amber-300"
+      };
+      b.className = `mt-2 rounded-xl px-3.5 py-2 text-center font-bold text-xs sm:text-sm border ${cls[type] || cls.warning}`;
+      b.textContent = msg;
+      b.classList.remove("hidden");
+    }
+
+    async function ensureFullScreenForCapture() {
+      if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+        try {
+          await document.documentElement.requestFullscreen();
+          await new Promise(r => setTimeout(r, 250));
+        } catch (e) {}
+      }
+    }
+
+    async function checkAnswers() {
+      if (levelCompleted) return;
+      if (selectedAnswers.some(arr => !Array.isArray(arr) || arr.length === 0)) {
+        showCenterAlert("100% Score Required", `Please confirm coins with OK in Coin Helper and select the 3 right coin options for all ${MAX_Q} questions to submit.`, false);
+        return;
+      }
+
+      let c = 0;
+      currentRows.forEach((r, idx) => {
+        if (isQuestionAnsweredCorrectly(r, selectedAnswers[idx])) c++;
+      });
+
+      renderBoard();
+
+      if (c < MAX_Q) {
+        showCenterAlert("100% Score Required", `Current score: ${c}/${MAX_Q}. Select all 3 correct coin sets (and exclude the 1 distractor) for all ${MAX_Q} questions to submit.`, false);
+        return;
+      }
+
+      levelCompleted = true;
+      days[currentDay].seconds = Math.max(1, Math.floor((Date.now() - levelStartTime) / 1000));
+      days[currentDay].correct = c;
+      days[currentDay].done = true;
+
+      document.getElementById("checkBtn").classList.add("hidden");
+      document.getElementById("clearBtn").classList.add("hidden");
+
+      recallAllTtsTextsOnScreen();
+      await ensureFullScreenForCapture();
+      const shotDataUrl = await captureFinishedGameScreenWithoutPrompt();
+      syncSheet(shotDataUrl);
+
+      playSound("success");
+      showBanner(`${LEVEL_TAG} Day ${currentDay}/3 submitted with 100% (${c}/${MAX_Q})!`, "success");
+      autoAdvanceTimeout = setTimeout(openSummary, 700);
+    }
+
+    async function captureFinishedGameScreenWithoutPrompt() {
+      try {
+        if (typeof html2canvas === "function") {
+          const canvas = await html2canvas(document.body, {
+            backgroundColor: "#f0f9ff", scale: 1.4, useCORS: true, logging: false,
+            ignoreElements: el => ["completionModal", "reportsLeaderboardModal", "centerAlertModal", "universalTooltipToast"].includes(el.id)
+          });
+          const dataUrl = canvas.toDataURL("image/png", 0.9);
+          const fileName = buildMediaFileName("Q1", "png", new Date(), "AU");
+          sessionScreenshots.unshift({ levelTag: LEVEL_TAG, day: `L${LEVEL_NUM}-D${currentDay}`, fileName, viewUrl: AUDIO_DRIVE_FOLDER_URL, savedAt: new Date().toLocaleTimeString(), dataUrl });
+          return dataUrl;
+        }
+      } catch (e) {}
+      return "";
+    }
+
+    async function syncSheet(screenshotDataUrl = "") {
+      const d = days[currentDay];
+      fetch(GOOGLE_SCRIPT_URL, {
+        method: "POST", mode: "no-cors",
+        headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
+        body: new URLSearchParams({
+          action: "saveGameData", folderId: SCREENSHOT_DRIVE_FOLDER_ID,
+          gameCode: lmsContext.gameCode, shortCode: lmsContext.shortCode,
+          stuId: lmsContext.stuId15, studentName: lmsContext.name,
+          userType: lmsContext.userType,
+          level: String(LEVEL_NUM), levelTag: LEVEL_TAG,
+          dayId: `Day${currentDay}`, trial: String(currentDay),
+          medium: currentMedium, score: String(d.correct), maxScore: String(MAX_Q),
+          elapsedSeconds: String(d.seconds), usedTime: formatSec(d.seconds),
+          submittedDate: formatDriveDateDDMMMYY(new Date()),
+          screenshotDataUrl
+        }).toString()
+      }).catch(() => {});
+    }
+
+    function openSummary() {
+      document.getElementById("sumDayNum").textContent = String(currentDay);
+      document.getElementById("sumStudentId").textContent = lmsContext.shortCode;
+      document.getElementById("sumStudentName").textContent = lmsContext.name;
+      document.getElementById("sumL1").textContent = `${days[currentDay].correct}/${MAX_Q} (${formatSec(totalElapsed())})`;
+      document.getElementById("completionModal")?.classList.remove("hidden");
+    }
+    function closeCompletionModal() { document.getElementById("completionModal")?.classList.add("hidden"); }
+    function handleCompletionBackdropClick(ev) { if (ev.target?.id === "completionModal") closeCompletionModal(); }
+
+    function promptSkipLevel() {
+      const entered = prompt("Enter password to skip to Level 2:");
+      if (entered && String(entered).trim() === SKIP_PASSWORD) {
+        window.location.href = `26-27_T2_S5_${lmsContext.gameCode}_L2.html${window.location.search}`;
+      }
+    }
+
+    function toggleSpeechToText(contextTag = "q1") {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) { showCenterAlert("STT Unavailable", "Speech-to-Text is not supported in this browser.", false); return; }
+      if (!consumeChance("STT", contextTag, currentMedium)) return;
+      const usedNow = getUsedChances("STT", contextTag, currentMedium);
+      renderBoard();
+      try {
+        recognition = new SR();
+        recognition.lang = currentMedium === "TA" ? "ta-IN" : "en-IN";
+        recognition.interimResults = false;
+        setStatusReadout(`Listening (${contextTag.toUpperCase()} • STT ${usedNow}/3)...`);
+        recognition.onresult = (ev) => {
+          const rawTranscript = ev.results?.[0]?.[0]?.transcript || "";
+          saveStudentSttToDrive(contextTag, convertDigitsToWords(rawTranscript, currentMedium), rawTranscript, usedNow);
+        };
+        recognition.start();
+      } catch (e) {}
+    }
+
+    function blobToBase64(b) {
+      return new Promise((res, rej) => {
+        const r = new FileReader();
+        r.onloadend = () => res(String(r.result || "").split(",")[1] || "");
+        r.onerror = rej;
+        r.readAsDataURL(b);
+      });
+    }
+    function blobToDataUrl(b) {
+      return new Promise((res, rej) => {
+        const r = new FileReader();
+        r.onloadend = () => res(String(r.result || ""));
+        r.onerror = rej;
+        r.readAsDataURL(b);
+      });
+    }
+
+    async function startSlotRecording(contextTag = "q1") {
+      if (!navigator.mediaDevices?.getUserMedia) return false;
+      const slot = getAudioSlot(contextTag);
+      cleanupSlotRecorder(slot);
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        slot.stream = stream; slot.chunks = []; slot.blob = null;
+        const recorder = new MediaRecorder(stream, { audioBitsPerSecond: 16000 });
+        slot.mediaRecorder = recorder;
+        recorder.ondataavailable = e => { if (e.data.size > 0) slot.chunks.push(e.data); };
+        recorder.onstop = async () => {
+          stopSlotTimer(slot);
+          slot.blob = new Blob(slot.chunks, { type: recorder.mimeType || "audio/webm" });
+          slot.url = URL.createObjectURL(slot.blob);
+          const qNum = getQNumberFromTag(contextTag);
+          const now = new Date();
+          const ext = (slot.blob.type.split("/")[1] || "webm").split(";")[0];
+          const recFileName = buildMediaFileName(`Q${qNum}`, ext, now, "AU");
+          let audioDataUrl = "";
+          try { audioDataUrl = await blobToDataUrl(slot.blob); } catch (e) {}
+          sessionRecordingLinks.unshift({
+            id: `${Date.now()}-${contextTag}`, qNum, contextTag, medium: currentMedium,
+            fileName: recFileName, url: AUDIO_DRIVE_FOLDER_URL, audioDataUrl, savedAt: now.toLocaleTimeString()
+          });
+          setStatusReadout(`[${contextTag}] Ready to play/save`);
+          renderBoard();
+        };
+        recorder.start();
+        setStatusReadout(`Recording [${contextTag}]...`);
+        return true;
+      } catch (err) {
+        return false;
+      }
+    }
+
+    async function uploadSlotRecordingNow(contextTag = "q1") {
+      const slot = getAudioSlot(contextTag);
+      if (!slot.blob) return;
+      const b64 = await blobToBase64(slot.blob);
+      const audioMime = slot.blob.type || "audio/webm";
+      const ext = (audioMime.split("/")[1] || "webm").split(";")[0];
+      const fileName = buildMediaFileName(contextTag, ext, new Date(), "AU");
+      await fetch(GOOGLE_SCRIPT_URL, {
+        method: "POST", mode: "no-cors",
+        headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
+        body: new URLSearchParams({
+          action: "saveVoiceQA", folderId: SCREENSHOT_DRIVE_FOLDER_ID,
+          gameCode: lmsContext.gameCode, shortCode: lmsContext.shortCode,
+          stuId: lmsContext.stuId15, studentName: lmsContext.name,
+          level: String(LEVEL_NUM), levelTag: LEVEL_TAG,
+          questionId: String(contextTag || "Q1").toUpperCase(),
+          mediaType: "AU", medium: currentMedium, dayId: `L1-D${currentDay}`,
+          fileName, audioMime, audioBase64: b64
+        }).toString()
+      }).catch(() => {});
+      slot.uploaded = true;
+      setStatusReadout(`Saved [${contextTag}] ✓`);
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      initUniversalTooltips();
+      setupDay(initialDayParam);
+      fetchSheetGameRecords();
+    });
+  </script>
+</body>
+</html>
