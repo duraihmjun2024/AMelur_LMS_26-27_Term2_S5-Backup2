@@ -343,7 +343,7 @@
       </div>
       <div class="flex flex-col sm:flex-row gap-2 pt-1">
         <button type="button" onclick="openReportsAndLeaderboardModal(true)" class="flex-1 py-2.5 px-3 rounded-xl bg-cyan-600 hover:bg-cyan-700 text-white font-bold text-xs sm:text-sm cursor-pointer">View Reports &amp; LeaderBoard</button>
-        <a href="26-27_T2_S5_MQ52_L2.html" class="flex-1 py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm text-center">Next: Level 2 →</a>
+        <a id="nextLevelLink" href="26-27_T2_S5_MQ52_L02.html" class="flex-1 py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm text-center">Next: Level 2 →</a>
       </div>
       <button type="button" onclick="closeCompletionModal()" class="w-full py-1.5 px-3 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs cursor-pointer">Close Pop-up</button>
     </div>
@@ -424,6 +424,14 @@
         ? String(urlParams.get("pin") || "").trim()
         : (urlParams.has("pinCode") ? String(urlParams.get("pinCode") || "").trim() : "630561")
     };
+
+    function syncNextLevelHref() {
+      const nextLink = document.getElementById("nextLevelLink");
+      if (!nextLink) return;
+      const nextParams = new URLSearchParams(window.location.search);
+      nextParams.set("level", String(LEVEL_NUM + 1));
+      nextLink.href = `26-27_T2_S5_${lmsContext.gameCode}_L02.html?${nextParams.toString()}`;
+    }
 
     function getThreeDistinctCoinSetsForAmount(amt) {
       const n = Number(amt);
@@ -1081,6 +1089,7 @@
       document.getElementById("clearBtn").classList.remove("hidden");
       document.getElementById("feedbackBanner").classList.add("hidden");
       document.getElementById("dayBadge").textContent = `D${currentDay}/3`;
+      syncNextLevelHref();
       renderCoinHelper();
       applyMediumHeaders();
       startTimer();
@@ -1310,6 +1319,7 @@
     }
 
     function openSummary() {
+      syncNextLevelHref();
       document.getElementById("sumDayNum").textContent = String(currentDay);
       document.getElementById("sumStudentId").textContent = lmsContext.shortCode;
       document.getElementById("sumStudentName").textContent = lmsContext.name;
@@ -1322,7 +1332,9 @@
     function promptSkipLevel() {
       const entered = prompt("Enter password to skip to Level 2:");
       if (entered && String(entered).trim() === SKIP_PASSWORD) {
-        window.location.href = `26-27_T2_S5_${lmsContext.gameCode}_L2.html${window.location.search}`;
+        const nextParams = new URLSearchParams(window.location.search);
+        nextParams.set("level", String(LEVEL_NUM + 1));
+        window.location.href = `26-27_T2_S5_${lmsContext.gameCode}_L02.html?${nextParams.toString()}`;
       }
     }
 
@@ -1423,6 +1435,7 @@
 
     window.addEventListener("DOMContentLoaded", () => {
       initUniversalTooltips();
+      syncNextLevelHref();
       setupDay(initialDayParam);
       fetchSheetGameRecords();
     });
